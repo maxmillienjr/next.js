@@ -29,4 +29,20 @@ describe('Pages Router Suspense SSR', () => {
       'chunk-of-server-rendered-text'
     )
   })
+
+  it('keeps a small boundary inline when the rest of the page is large', async () => {
+    const html = await next.render('/small-boundary')
+
+    expect(html).toContain('href="/section-29"')
+    expect(html).not.toContain('Loading navigation')
+    expect(html).not.toMatch(/<div hidden id="S:\d+"/)
+  })
+
+  it('renders a large boundary inline in a statically generated page', async () => {
+    const html = await next.render('/static')
+
+    expect(html).toContain('chunk-of-static-text')
+    expect(html).not.toContain('Loading static content')
+    expect(html).not.toMatch(/<div hidden id="S:\d+"/)
+  })
 })
